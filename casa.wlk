@@ -3,6 +3,8 @@ object casa {
     var cuentaPpal = cuentaCorriente
     var gastoMensual = 0
     var viveres = 0
+    var porReparar = 0
+    var montoPorReparacion = 0
 
 
     method cuenta(_cuenta) {
@@ -34,8 +36,41 @@ object casa {
 
     method validarExtraccionDe(cant) = cuentaPpal.saldo() >= cant
 
-    method comprarViveres() {
-        
+    method comprarVivere(porcentaje, kalité) {
+        self.validarCompraDeVivere()
+        self.gastar(porcentaje*kalité)   // se hace el gasto
+        self.viveres(1) // se aumenta en 1 los viveres que ya hay
+    }
+
+    method viveres(cant) {
+        viveres += cant
+    }
+
+    method hacerReparaciones() {
+        self.gastar(montoPorReparacion*porReparar)
+        //self.gastar(montoPorReparacion)   // el de arriba las arregla todas, este solo 1, so...?
+        porReparar = 0 // depende si se repara todo o 1, en este caso repara todo..
+    }
+
+    method romper(costoPorReparacion) {
+        porReparar += 1
+        montoPorReparacion += costoPorReparacion
+    }
+
+    method porReparar() = porReparar
+
+    method montoPorReparacion( _montoPorReparacion) {
+        montoPorReparacion = _montoPorReparacion
+    }
+
+    method hayViveresSuficientes() = viveres >= viveres*40/100
+    method hayCosasPorReparar() = porReparar > 0
+    method casaEnOrden() = not (self.hayCosasPorReparar() || self.hayViveresSuficientes())
+
+    method validarCompraDeVivere() {
+        if(viveres > viveres*100/100){
+            self.error("No se puede comprar...")
+        }
     }
 }
 

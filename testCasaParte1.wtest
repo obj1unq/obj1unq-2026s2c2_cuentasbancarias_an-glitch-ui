@@ -82,4 +82,16 @@ describe "casa de pepe y julian" {
     assert.throwsException({ casa.depositar(10) }) // Se intenta depositar 10 pesos en la combinada. No se puede. El saldo sigue siendo 100.
     assert.throwsException({ casa.gastar(1000) })  // Se intenta hacer un gasto de 1000 pesos. No se puede. El saldo de la cuenta combinada sigue siendo 100 y el de la cuenta con gastos 0.
   }
+
+  test "pruebas de la 3ra parte - Víveres y Reparaciones" {
+    casa.cuenta(cuentaCorriente)
+    casa.depositar(2000)
+    casa.viveres(30)
+
+    casa.romper(1000)
+
+    assert.notThat(casa.hayViveresSuficientes())
+    assert.that(casa.hayCosasPorReparar())
+    assert.that(booleanExpression)
+  }
 }
