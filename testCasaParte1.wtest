@@ -6,4 +6,80 @@ describe "casa de pepe y julian" {
   // method initialize() {
   // }
 
+  test "cuenta corriente" {
+    casa.cuenta(cuentaCorriente)
+    casa.depositar(300)
+    assert.equals(0, casa.gastoMensual())
+
+    casa.gastar(200)
+    assert.equals(100, casa.cuenta().saldo())
+    assert.equals(200, casa.gastoMensual())
+
+    casa.gastar(400)
+    assert.equals((-300), casa.cuenta().saldo())
+    assert.equals(600, casa.gastoMensual())
+
+    casa.cambioDeMes()
+    assert.equals(0, casa.gastoMensual())
+  }
+
+  test "cuenta mantenimiento: caso normal" {
+    cuentaMantenimiento.costoPorOperacion(20)
+    cuentaMantenimiento.depositar(1000)
+    assert.equals(980, cuentaMantenimiento.saldo())
+
+    cuentaMantenimiento.extraer(580)
+    assert.equals(400, cuentaMantenimiento.saldo())
+
+    cuentaMantenimiento.extraer(500)
+    assert.equals((-100), cuentaMantenimiento.saldo())
+
+    cuentaMantenimiento.depositar(150)
+    assert.equals(30, cuentaMantenimiento.saldo())
+  }
+
+  test "cuenta mantenimiento: caso excepcional" {
+    //cuentaMantenimiento.costoPorOperacion(20)
+    //cuentaMantenimiento.depositar(10)
+
+    //assert.throwsException({ cuentaMantenimiento.depositar(10) })
+    //assert.throwsException({ cuentaMantenimiento.saldo() })
+    //assert.equals(0, cuentaMantenimiento.saldo())
+
+    assert.throwsException({cuentaMantenimiento.costoPorOperacion(20)
+                            cuentaMantenimiento.depositar(10) })
+  }
+
+  test "cuenta combinada prueba de extraccion X" {
+    cuentaCorriente.depositar(200)
+    cuentaMantenimiento.depositar(50)
+
+    cuentaCombinada.extraer(210)
+    //assert.equals(250, cuentaCombinada.saldo())
+    assert.equals(0, cuentaCorriente.saldo())
+    assert.equals(40, cuentaMantenimiento.saldo())
+  }
+
+  test "cuenta combinada otras pruebas" {
+    cuentaCorriente.depositar(300)
+
+    cuentaMantenimiento.costoPorOperacion(20)
+    
+    cuentaCombinada.cuentaPrimaria(cuentaMantenimiento)
+    cuentaCombinada.cuentaSecundaria(cuentaCorriente)
+    casa.cuenta(cuentaCombinada)
+
+    casa.depositar(100)
+    assert.equals(380, cuentaCombinada.saldo())    // Verificar que el saldo de la combinada es 380
+    assert.equals(80, cuentaMantenimiento.saldo()) // y el saldo de la cuenta con gastos es 80.
+
+    casa.gastar(280)                               // Si se gasta 280 pesos, como salen 80 de la cuenta con gastos y 200 de la cuenta corriente, 
+    assert.equals(280, casa.gastoMensual())        // entonces hay que verificar que el total gastado es 280, 
+    assert.equals(100, cuentaCombinada.saldo())    // el saldo de la combinada es 100,
+    assert.equals(0, cuentaMantenimiento.saldo())  // la cuenta con gastos queda en 0
+    assert.equals(100, cuentaCorriente.saldo())    // la cuenta corriente en 100.
+  
+    assert.throwsException({ casa.depositar(10) }) // Se intenta depositar 10 pesos en la combinada. No se puede. El saldo sigue siendo 100.
+    assert.throwsException({ casa.gastar(1000) })  // Se intenta hacer un gasto de 1000 pesos. No se puede. El saldo de la cuenta combinada sigue siendo 100 y el de la cuenta con gastos 0.
+  }
 }
