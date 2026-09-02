@@ -6,4 +6,117 @@ describe "casa de pepe y julian" {
   // method initialize() {
   // }
 
+  test "cuenta corriente" {
+    casa.cuenta(cuentaCorriente)
+    casa.depositar(300)
+    assert.equals(0, casa.gastoMensual())
+
+    casa.gastar(200)
+    assert.equals(100, casa.cuenta().saldo())
+    assert.equals(200, casa.gastoMensual())
+
+    casa.gastar(400)
+    assert.equals((-300), casa.cuenta().saldo())
+    assert.equals(600, casa.gastoMensual())
+
+    casa.cambioDeMes()
+    assert.equals(0, casa.gastoMensual())
+  }
+
+  test "cuenta mantenimiento: caso normal" {
+    cuentaMantenimiento.costoPorOperacion(20)
+    cuentaMantenimiento.depositar(1000)
+    assert.equals(980, cuentaMantenimiento.saldo())
+
+    cuentaMantenimiento.extraer(580)
+    assert.equals(400, cuentaMantenimiento.saldo())
+
+    cuentaMantenimiento.extraer(500)
+    assert.equals((-100), cuentaMantenimiento.saldo())
+
+    cuentaMantenimiento.depositar(150)
+    assert.equals(30, cuentaMantenimiento.saldo())
+  }
+
+  test "cuenta mantenimiento: caso excepcional" {
+    //cuentaMantenimiento.costoPorOperacion(20)
+    //cuentaMantenimiento.depositar(10)
+
+    //assert.throwsException({ cuentaMantenimiento.depositar(10) })
+    //assert.throwsException({ cuentaMantenimiento.saldo() })
+    //assert.equals(0, cuentaMantenimiento.saldo())
+
+    assert.throwsException({cuentaMantenimiento.costoPorOperacion(20)
+                            cuentaMantenimiento.depositar(10) })
+  }
+
+  test "cuenta combinada prueba de extraccion X" {
+    cuentaCorriente.depositar(200)
+    cuentaMantenimiento.depositar(50)
+
+    cuentaCombinada.extraer(210)
+    //assert.equals(250, cuentaCombinada.saldo())
+    assert.equals(0, cuentaCorriente.saldo())
+    assert.equals(40, cuentaMantenimiento.saldo())
+  }
+
+  test "cuenta combinada otras pruebas" {
+    cuentaCorriente.depositar(300)
+
+    cuentaMantenimiento.costoPorOperacion(20)
+    
+    cuentaCombinada.cuentaPrimaria(cuentaMantenimiento)
+    cuentaCombinada.cuentaSecundaria(cuentaCorriente)
+    casa.cuenta(cuentaCombinada)
+
+    casa.depositar(100)
+    assert.equals(380, cuentaCombinada.saldo())    // Verificar que el saldo de la combinada es 380
+    assert.equals(80, cuentaMantenimiento.saldo()) // y el saldo de la cuenta con gastos es 80.
+
+    casa.gastar(280)                               // Si se gasta 280 pesos, como salen 80 de la cuenta con gastos y 200 de la cuenta corriente, 
+    assert.equals(280, casa.gastoMensual())        // entonces hay que verificar que el total gastado es 280, 
+    assert.equals(100, cuentaCombinada.saldo())    // el saldo de la combinada es 100,
+    assert.equals(0, cuentaMantenimiento.saldo())  // la cuenta con gastos queda en 0
+    assert.equals(100, cuentaCorriente.saldo())    // la cuenta corriente en 100.
+  
+    assert.throwsException({ casa.depositar(10) }) // Se intenta depositar 10 pesos en la combinada. No se puede. El saldo sigue siendo 100.
+    assert.throwsException({ casa.gastar(1000) })  // Se intenta hacer un gasto de 1000 pesos. No se puede. El saldo de la cuenta combinada sigue siendo 100 y el de la cuenta con gastos 0.
+  }
+
+  test "pruebas de la 3ra parte - Víveres y Reparaciones" {
+    casa.cuenta(cuentaCorriente)
+    casa.depositar(2000)
+    //casa.viveres(30)
+    casa.comprarVivere(30, 1)
+
+    casa.romper(1000)
+
+    assert.notThat(casa.hayViveresSuficientes())
+    assert.that(casa.hayCosasPorReparar())
+    assert.notThat(casa.casaEnOrden())
+
+    assert.throwsException({ casa.comprarVivere(80, 2) })// intentar comprar 80% de viveres de calidad 2. No se debería poder. La cantidad de viveres sigue siendo 30%, el saldo 2000 y los gastos 0
+  }
+
+  test "comprar 20% de víveres de calidad 2 y luego reparar" {
+    casa.cuenta(cuentaCorriente)
+    cuentaCorriente.depositar(2000)
+    casa.viveres(30)
+    casa.comprarVivere(20, 2)
+
+    assert.that(casa.hayViveresSuficientes())
+    assert.equals(50, casa.viveres())
+    assert.notThat(casa.casaEnOrden())
+    assert.equals(1960, casa.cuenta().saldo())
+    assert.equals(40, casa.gastoMensual())
+
+    casa.romper(1000)
+    assert.that(casa.hayCosasPorReparar())
+    casa.hacerReparaciones()
+
+    assert.notThat(casa.hayCosasPorReparar())
+    assert.that(casa.casaEnOrden())
+    assert.equals(960, casa.cuenta().saldo())
+    assert.equals(1040, casa.gastoMensual())
+  }
 }
