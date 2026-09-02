@@ -5,6 +5,7 @@ object casa {
     var viveres = 0
     var porReparar = 0
     var montoPorReparacion = 0
+    var estrategia = estrategiaMinimoEIndispensable
 
 
     method cuenta(_cuenta) {
@@ -26,20 +27,23 @@ object casa {
         gastoMensual += monto
     }
 
+    method viveres() = viveres
+
     method depositar(monto) {
         cuentaPpal.depositar(monto)
     }
 
     method cambioDeMes() {
         gastoMensual = 0
+        estrategia.activar()
     }
 
     method validarExtraccionDe(cant) = cuentaPpal.saldo() >= cant
 
     method comprarVivere(porcentaje, kalité) {
-        self.validarCompraDeVivere()
-        self.gastar(porcentaje*kalité)   // se hace el gasto
-        self.viveres(1) // se aumenta en 1 los viveres que ya hay
+        self.validarCompraDeVivere(porcentaje)
+        self.gastar(porcentaje * kalité)   // se hace el gasto
+        self.viveres(porcentaje) // se aumenta la cantidad de viveres comprados
     }
 
     method viveres(cant) {
@@ -47,9 +51,9 @@ object casa {
     }
 
     method hacerReparaciones() {
-        self.gastar(montoPorReparacion*porReparar)
-        //self.gastar(montoPorReparacion)   // el de arriba las arregla todas, este solo 1, so...?
-        porReparar = 0 // depende si se repara todo o 1, en este caso repara todo..
+        self.gastar(montoPorReparacion)
+        montoPorReparacion = 0
+        porReparar = 0
     }
 
     method romper(costoPorReparacion) {
@@ -63,12 +67,16 @@ object casa {
         montoPorReparacion = _montoPorReparacion
     }
 
-    method hayViveresSuficientes() = viveres >= viveres*40/100
+    method hayViveresSuficientes() = viveres >= 40
     method hayCosasPorReparar() = porReparar > 0
-    method casaEnOrden() = not (self.hayCosasPorReparar() || self.hayViveresSuficientes())
+    method casaEnOrden() = not self.hayCosasPorReparar() && self.hayViveresSuficientes()
 
-    method validarCompraDeVivere() {
-        if(viveres > viveres*100/100){
+    method estrategia(_estrategia) {
+        estrategia = _estrategia
+    }
+
+    method validarCompraDeVivere(porcentaje) {
+        if(viveres + porcentaje > 100){
             self.error("No se puede comprar...")
         }
     }
@@ -159,8 +167,49 @@ object cuentaCombinada {
 }
 
 
+// =============== ESTRATEGIAS ================
+object estrategiaMinimoEIndispensable {
+    var calidad = 1   // ó 0¿¿
+    var casaObjetivo = casa
 
+    method activar() {
+        if (!casaObjetivo.hayViveresSuficientes()) {
+            if (40 - casaObjetivo.viveres() > 0) {
+                casaObjetivo.comprarVivere(40 - casaObjetivo.viveres(), calidad)
+            }
+        }
+    }
 
+    method calidad(_calidad) {
+        calidad = _calidad
+    }
 
+    method casaObjetivo(_casa) {
+        casaObjetivo = _casa
+    }
+}
+
+object estrategiaFull {
+    var casaObjetivo = casa
+
+    method activar() {
+        if (casaObjetivo.casaEnOrden()) {
+            if (casaObjetivo.viveres() < 100) {
+                casaObjetivo.comprarVivere(100 - casaObjetivo.viveres(), 5)
+            }
+        } else {
+            if (casaObjetivo.viveres() < 40) {
+                casaObjetivo.comprarVivere(40 - casaObjetivo.viveres(), 5)
+            } if (casaObjetivo.hayCosasPorReparar() &&
+                    casaObjetivo.cuenta().saldo() >= casaObjetivo.montoPorReparacion()) {
+                    casaObjetivo.hacerReparaciones()
+            }
+        }
+    }
+
+    method casaObjetivo(_casa) {
+        casaObjetivo = _casa
+    }
+}
 
 

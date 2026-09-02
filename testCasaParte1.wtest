@@ -86,12 +86,37 @@ describe "casa de pepe y julian" {
   test "pruebas de la 3ra parte - Víveres y Reparaciones" {
     casa.cuenta(cuentaCorriente)
     casa.depositar(2000)
-    casa.viveres(30)
+    //casa.viveres(30)
+    casa.comprarVivere(30, 1)
 
     casa.romper(1000)
 
     assert.notThat(casa.hayViveresSuficientes())
     assert.that(casa.hayCosasPorReparar())
-    assert.that(booleanExpression)
+    assert.notThat(casa.casaEnOrden())
+
+    assert.throwsException({ casa.comprarVivere(80, 2) })// intentar comprar 80% de viveres de calidad 2. No se debería poder. La cantidad de viveres sigue siendo 30%, el saldo 2000 y los gastos 0
+  }
+
+  test "comprar 20% de víveres de calidad 2 y luego reparar" {
+    casa.cuenta(cuentaCorriente)
+    cuentaCorriente.depositar(2000)
+    casa.viveres(30)
+    casa.comprarVivere(20, 2)
+
+    assert.that(casa.hayViveresSuficientes())
+    assert.equals(50, casa.viveres())
+    assert.notThat(casa.casaEnOrden())
+    assert.equals(1960, casa.cuenta().saldo())
+    assert.equals(40, casa.gastoMensual())
+
+    casa.romper(1000)
+    assert.that(casa.hayCosasPorReparar())
+    casa.hacerReparaciones()
+
+    assert.notThat(casa.hayCosasPorReparar())
+    assert.that(casa.casaEnOrden())
+    assert.equals(960, casa.cuenta().saldo())
+    assert.equals(1040, casa.gastoMensual())
   }
 }
